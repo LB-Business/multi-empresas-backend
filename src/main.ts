@@ -29,6 +29,8 @@ async function bootstrap() {
 
       'https://www.gocarscanning.com',
       'https://gocarscanning.com',
+
+      'https://belle-motors.vercel.app/'
     ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
