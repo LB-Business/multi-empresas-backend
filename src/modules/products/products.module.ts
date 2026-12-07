@@ -1,3 +1,4 @@
+import { Customer, CustomerSchema } from '../customers/customer.schema';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { BusinessesModule } from '../businesses/businesses.module';
@@ -9,7 +10,7 @@ import { MovementsModule } from '../movements/movements.module';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Product.name, schema: ProductSchema }]),
+    MongooseModule.forFeature([{ name: Product.name, schema: ProductSchema }, { name: Customer.name, schema: CustomerSchema }]),
     BusinessesModule,
     MovementsModule
   ],

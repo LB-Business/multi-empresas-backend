@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsMongoId,
   IsDateString,
   IsEnum,
   IsInt,
@@ -17,6 +18,10 @@ export class UpdateProductStatusDto {
   @ApiProperty({ enum: ProductStatus, example: ProductStatus.PUBLISHED })
   @IsEnum(ProductStatus)
   status!: ProductStatus;
+
+  @IsOptional()
+  @IsMongoId()
+  buyerId?: string;
 
   @ApiPropertyOptional({ example: true })
   @IsOptional()

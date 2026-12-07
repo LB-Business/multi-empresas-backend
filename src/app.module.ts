@@ -1,3 +1,4 @@
+import { CustomersModule } from './modules/customers/customers.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -31,6 +32,7 @@ import { MercadoLibreModule } from './modules/mercadolibre/mercadolibre.module';
     BusinessesModule,
     UsersModule,
     ProductsModule,
+    CustomersModule,
     UploadsModule,
     ExpensesModule,
     CalendarModule,

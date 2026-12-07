@@ -32,7 +32,8 @@ async function bootstrap() {
 
       'https://belle-motors.vercel.app',
 
-      'https://rr-delux-cars.vercel.app/',
+      'https://rr-delux-cars.vercel.app',
+      'https://rrluxcars.com.ar'
     ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

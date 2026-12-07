@@ -8,6 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { CurrentUser } from '../../common/interfaces/current-user.interface';
 
+import { catalogPhotoProfile } from './catalog-photo-profile';
 import { CreateBusinessDto } from './dto/create-business.dto';
 import { UpdateBusinessDto } from './dto/update-businesses.dto';
 import { UpdateMyBusinessProfileDto } from './dto/update-my-business-profile.dto';
@@ -56,9 +57,10 @@ export class BusinessesService {
     return business;
   }
 
-  async getMyBusiness(currentUser: CurrentUser) {
+  async getMyBusiness(currentUser: CurrentUser): Promise<Business & { catalogPhotoProfile: ReturnType<typeof catalogPhotoProfile> }> {
     this.ensureBusinessContext(currentUser);
-    return this.findById(currentUser.businessId);
+    const business = await this.findById(currentUser.businessId);
+    return { ...business.toJSON(), catalogPhotoProfile: catalogPhotoProfile(business.slug) };
   }
 
   async updateMyBusinessProfile(

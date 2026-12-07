@@ -6,6 +6,9 @@ import {
   IsDateString,
   IsEnum,
   IsInt,
+  IsIn,
+  IsObject,
+  Max,
   IsNumber,
   IsOptional,
   IsString,
@@ -18,7 +21,33 @@ import { ProductStatus } from '../../../common/enums/product-status.enum';
 import { ProductType } from '../../../common/enums/product-type.enum';
 import { ProductOwnershipType } from '../schemas/product.schema';
 
+export class CatalogFrameDto {
+  @IsIn(['cover', 'contain'])
+  fit!: 'cover' | 'contain';
+
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  x!: number;
+
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  y!: number;
+
+  @IsNumber()
+  @Min(1)
+  @Max(3)
+  zoom!: number;
+}
+
 export class ProductImageDto {
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CatalogFrameDto)
+  catalogFrame?: CatalogFrameDto;
+
   @ApiProperty({
     example:
       'https://res.cloudinary.com/demo/image/upload/v123/products/demo/product.jpg',

@@ -1,3 +1,4 @@
+import { Customer } from '../customers/customer.schema';
 import {
   BadRequestException,
   ConflictException,
@@ -11,6 +12,7 @@ import { ProductStatus } from '../../common/enums/product-status.enum';
 import { ProductType } from '../../common/enums/product-type.enum';
 import { CurrentUser } from '../../common/interfaces/current-user.interface';
 import { BusinessesService } from '../businesses/businesses.service';
+import { catalogPhotoProfile } from '../businesses/catalog-photo-profile';
 import {
   CreateProductDto,
   ProductDocumentDto,
@@ -40,6 +42,7 @@ type NormalizedExtraExpenseItem = {
 @Injectable()
 export class ProductsService {
   constructor(
+    @InjectModel(Customer.name) private readonly customers: Model<Customer>,
     @InjectModel(Product.name)
     private readonly productModel: Model<ProductDocument>,
     private readonly businessesService: BusinessesService,
@@ -293,6 +296,7 @@ export class ProductsService {
       product.publishedAt = new Date();
     }
 
+    if (dto.status !== undefined && nextStatus !== ProductStatus.SOLD) product.buyerId = null;
     if (dto.soldAt !== undefined) {
       product.soldAt = this.parseDateOrNull(dto.soldAt, 'soldAt');
     } else if (dto.status !== undefined) {
@@ -431,6 +435,17 @@ async updateStatus(
     throw new NotFoundException('Product not found');
   }
 
+  if (dto.buyerId) {
+    if (dto.status !== ProductStatus.SOLD || product.productType !== 'auto') {
+      throw new BadRequestException('El comprador corresponde a una venta de vehículo');
+    }
+    const buyer = await this.customers.exists({ _id: dto.buyerId, businessId: currentUser.businessId });
+    if (!buyer) throw new BadRequestException('Cliente inexistente');
+    if (product.status === ProductStatus.SOLD) throw new BadRequestException('El vehículo ya está vendido');
+    product.$where = { status: product.status };
+    product.buyerId = dto.buyerId;
+  }
+  if (dto.status !== ProductStatus.SOLD) product.buyerId = null;
   const oldStatus = product.status;
 
   const previousReservation = {
@@ -633,6 +648,7 @@ async updateStatus(
         productId: product.id,
         sourceId: product.id,
         currency: movementCurrency,
+        ...(product.buyerId ? { buyerId: product.buyerId } : {}),
         previousStatus: oldStatus,
         nextStatus: product.status,
         previousReservation,
@@ -747,6 +763,7 @@ async updateStatus(
         id: (business as any).id,
         name: (business as any).name,
         slug: (business as any).slug,
+        catalogPhotoProfile: catalogPhotoProfile(business.slug),
         logoUrl: (business as any).logoUrl ?? null,
         contactPhone:
           (business as any).contactPhone ?? (business as any).whatsapp ?? null,
@@ -784,6 +801,7 @@ async updateStatus(
         id: (business as any).id,
         name: (business as any).name,
         slug: (business as any).slug,
+        catalogPhotoProfile: catalogPhotoProfile(business.slug),
         logoUrl: (business as any).logoUrl ?? null,
         contactPhone:
           (business as any).contactPhone ?? (business as any).whatsapp ?? null,
@@ -877,6 +895,7 @@ async updateStatus(
 
     const sorted = images
       .map((image, index) => ({
+        catalogFrame: image.catalogFrame,
         url: image.url,
         publicId: image.publicId,
         order: image.order ?? index,
@@ -889,6 +908,7 @@ async updateStatus(
       firstRequestedCoverIndex >= 0 ? firstRequestedCoverIndex : 0;
 
     return sorted.map((image, index) => ({
+      catalogFrame: image.catalogFrame,
       url: image.url,
       publicId: image.publicId,
       order: index,
@@ -1353,6 +1373,7 @@ async updateStatus(
   }
 
   private serializeImage(image: {
+    catalogFrame?: ProductImageDto['catalogFrame'];
     url: string;
     publicId: string;
     order?: number;
@@ -1361,6 +1382,7 @@ async updateStatus(
     return {
       url: image.url,
       publicId: image.publicId,
+      ...(image.catalogFrame && { catalogFrame: image.catalogFrame }),
       order: image.order ?? 0,
       isCover: image.isCover ?? false,
     };
@@ -1487,6 +1509,7 @@ async updateStatus(
     const base = this.serializePublic(product);
 
     const adminExtras = {
+      buyerId: product.buyerId ?? null,
       publishedAt: product.publishedAt ?? null,
       soldAt: product.soldAt ?? null,
       reservation: this.serializeReservation(product.reservation),

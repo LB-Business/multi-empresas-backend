@@ -47,7 +47,25 @@ export class ProductFinance {
 const ProductFinanceSchema = SchemaFactory.createForClass(ProductFinance);
 
 @Schema({ _id: false })
+export class CatalogFrame {
+  @Prop({ type: String, required: true, enum: ['cover', 'contain'] })
+  fit!: 'cover' | 'contain';
+
+  @Prop({ type: Number, required: true, min: 0, max: 100 })
+  x!: number;
+
+  @Prop({ type: Number, required: true, min: 0, max: 100 })
+  y!: number;
+
+  @Prop({ type: Number, required: true, min: 1, max: 3 })
+  zoom!: number;
+}
+
+@Schema({ _id: false })
 export class ProductImage {
+  @Prop({ type: SchemaFactory.createForClass(CatalogFrame) })
+  catalogFrame?: CatalogFrame;
+
   @Prop({ type: String, required: true, trim: true })
   url!: string;
 
@@ -276,6 +294,9 @@ export class Product {
 
   @Prop({ type: Date, default: null, index: true })
   soldAt?: Date | null;
+
+  @Prop({ type: String, default: null })
+  buyerId?: string | null;
 
   @Prop({ type: ProductReservationSchema, default: {} })
   reservation!: ProductReservation;
